@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon } from "lucide-react";
+import { Calendar as CalendarIcon, Trash2 } from "lucide-react";
 
 import { cn, formatCurrency } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,19 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Category, Expense } from "@/lib/definitions";
 import { CategoryIcon } from "../category-icon";
+import { deleteExpenseAction } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ExpenseReportProps {
   expenses: Expense[];
@@ -43,6 +56,8 @@ interface ExpenseReportProps {
 export default function ExpenseReport({ expenses, categories, from, to }: ExpenseReportProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const { toast } = useToast();
+  const [isPending, startTransition] = React.useTransition();
   const [dateRange, setDateRange] = React.useState<{ from: Date | undefined; to: Date | undefined }>({ from, to });
 
   const handleGenerateReport = () => {
@@ -55,6 +70,16 @@ export default function ExpenseReport({ expenses, categories, from, to }: Expens
     }
     router.push(`${pathname}?${params.toString()}`);
   };
+
+  const handleDelete = (expenseId: string) => {
+    startTransition(async () => {
+      const result = await deleteExpenseAction(expenseId);
+      toast({
+        title: result.message,
+        variant: result.message.includes("successfully") ? "default" : "destructive",
+      });
+    });
+  }
 
   const categoryMap = new Map(categories.map(c => [c.id, c]));
   const totalExpenses = expenses.reduce((sum, exp) => sum + exp.amount, 0);
@@ -129,6 +154,7 @@ export default function ExpenseReport({ expenses, categories, from, to }: Expens
                 <TableHead>Category</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="w-[100px] text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -148,12 +174,36 @@ export default function ExpenseReport({ expenses, categories, from, to }: Expens
                       </TableCell>
                       <TableCell className="max-w-[200px] truncate">{expense.description}</TableCell>
                       <TableCell className="text-right">{formatCurrency(expense.amount)}</TableCell>
+                      <TableCell className="text-right">
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="icon" disabled={isPending}>
+                              <Trash2 className="h-4 w-4" />
+                              <span className="sr-only">Delete</span>
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete this expense.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDelete(expense.id)}>
+                                Delete
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
                     </TableRow>
                   );
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="h-24 text-center">
+                  <TableCell colSpan={5} className="h-24 text-center">
                     No expenses found for this period.
                   </TableCell>
                 </TableRow>

@@ -60,6 +60,11 @@ export async function addExpense(expenseData: Omit<Expense, 'id' | 'date'> & { d
   return newExpense;
 }
 
+export async function deleteExpense(expenseId: string): Promise<void> {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expenses = expenses.filter(exp => exp.id !== expenseId);
+}
+
 export async function addCategory(categoryData: Omit<Category, 'id'>): Promise<Category> {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, 200));
