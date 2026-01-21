@@ -31,7 +31,7 @@ export default function LoginPage() {
         <CardContent className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required />
+            <Input id="email" type="email" defaultValue="test@example.com" required />
           </div>
           <div className="grid gap-2">
             <div className="flex items-center">
@@ -43,7 +43,7 @@ export default function LoginPage() {
                 Forgot your password?
               </Link>
             </div>
-            <Input id="password" type="password" required />
+            <Input id="password" type="password" defaultValue="password" required />
           </div>
           <Button type="submit" className="w-full">
             Login
