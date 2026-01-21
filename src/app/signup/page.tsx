@@ -13,8 +13,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PocketKnife } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
+import React from 'react';
 
 export default function SignupPage() {
+  const router = useRouter();
+
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push('/');
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
        <Link href="/" className="absolute left-8 top-8 flex items-center gap-2 text-lg font-semibold">
@@ -22,33 +31,35 @@ export default function SignupPage() {
           <span>ExpenseWise</span>
       </Link>
       <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
-          <CardDescription>
-            Enter your information to create an account.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-4">
-          <div className="grid gap-2">
-            <Label htmlFor="username">Username</Label>
-            <Input id="username" placeholder="John Doe" required />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" placeholder="m@example.com" required />
-          </div>
-           <div className="grid gap-2">
-            <Label htmlFor="phone">Phone Number (Optional)</Label>
-            <Input id="phone" type="tel" placeholder="+1 234 567 890" />
-          </div>
-          <div className="grid gap-2">
-            <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" required />
-          </div>
-          <Button type="submit" className="w-full">
-            Create an account
-          </Button>
-        </CardContent>
+        <form onSubmit={handleSignup}>
+          <CardHeader>
+            <CardTitle className="text-2xl">Sign Up</CardTitle>
+            <CardDescription>
+              Enter your information to create an account.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="username">Username</Label>
+              <Input id="username" placeholder="John Doe" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" type="email" placeholder="m@example.com" required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="phone">Phone Number (Optional)</Label>
+              <Input id="phone" type="tel" placeholder="+1 234 567 890" />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" required />
+            </div>
+            <Button type="submit" className="w-full">
+              Create an account
+            </Button>
+          </CardContent>
+        </form>
         <CardFooter className="flex-col gap-4">
           <div className="relative w-full">
             <div className="absolute inset-0 flex items-center">
@@ -60,7 +71,7 @@ export default function SignupPage() {
               </span>
             </div>
           </div>
-          <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full" onClick={() => router.push('/')}>
             Sign up with Google
           </Button>
           <div className="mt-4 text-center text-sm">
